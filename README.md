@@ -172,7 +172,7 @@ Not an emergency service or a guaranteed scam detector; voice and AI need intern
 | Nitin | 1TE24CS192 | QA, privacy masking & evaluation |
 
 **Guide:** Dr. Ravi Hosur, Associate Professor, Dept. of CSE, BMSIT&M.
-Project board: _add GitHub Projects URL_ · Repository: _add URL_
+Repository: https://github.com/isitkunall/SAHAYAK · Project board: _add GitHub Projects URL_
 
 ## Licence and acknowledgements
 MIT (see [`LICENSE`](LICENSE); decision U3). Literature that shaped the design is listed in [`docs/report/references.md`](docs/report/references.md). Third-party packages keep their own licences. SAHAYAK is not affiliated with WhatsApp, NPCI/UPI apps or any bank mentioned in tutorials.

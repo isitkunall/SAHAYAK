@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/<org>/sahayak/docs/content/tutorial.schema.json",
+  "$id": "https://github.com/isitkunall/SAHAYAK/blob/main/docs/content/tutorial.schema.json",
   "title": "SAHAYAK tutorial (one language)",
   "description": "File name: mobile/assets/tutorials/<id>.<language>.json. Content is written and device-verified by the team; never generated at runtime.",
   "type": "object",
