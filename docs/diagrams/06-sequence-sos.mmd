@@ -1,0 +1,64 @@
+%% UML Sequence Diagram — Emergency SOS (offline-capable)
+%% Normal flow + alternatives: cancel, location timeout, SMS failure.
+sequenceDiagram
+    autonumber
+    actor U as Elderly User
+    participant UI as SosScreen
+    participant C as SosController<br/>(state machine)
+    participant DB as ContactRepository /<br/>SosLogRepository (SQLite)
+    participant LOC as LocationService<br/>(geolocator)
+    participant SMS as SmsChannel<br/>(Kotlin MethodChannel)
+    participant OS as Android SmsManager
+    actor F as Emergency Contact
+
+    U->>UI: Press-and-hold SOS (2 s) or say "SOS / bachao"
+    UI->>C: trigger(type)
+    C->>DB: loadContacts()
+    DB-->>C: contacts[1..5]
+    alt no contacts saved
+        C-->>UI: NO_CONTACTS
+        UI-->>U: "Add a family number first" + Dial 112 button
+    else contacts present
+        C->>C: IDLE -> COUNTDOWN (5 s, cancellable)
+        alt user cancels within 5 s
+            U->>UI: Cancel
+            C->>DB: insert sos_event(status=cancelled)
+            C-->>UI: IDLE
+        else countdown completes
+        C->>C: COUNTDOWN -> LOCATING (t0 = confirmed_at)
+        par last-known location
+            C->>LOC: getLastKnown()
+            LOC-->>C: lastKnown or null
+        and fresh fix
+            C->>LOC: getCurrent(timeout = 5 s)
+            alt fix within 5 s
+                LOC-->>C: fresh position
+            else timeout
+                LOC-->>C: TimeoutException
+            end
+        end
+        C->>C: choose fresh > last_known > none, LOCATING -> SENDING
+        loop each contact (priority order)
+            C->>SMS: sendSms(phone, message with maps link)
+            SMS->>OS: sendTextMessage(..., sentIntent)
+            alt sent callback RESULT_OK
+                OS-->>SMS: SENT
+                SMS-->>C: sent
+            else error (no service / no balance / permission)
+                OS-->>SMS: ERROR code
+                SMS-->>C: failed(code)
+            end
+        end
+        alt all sent
+            C->>C: SENDING -> SENT (latency = now - t0)
+        else some or all failed
+            C->>C: SENDING -> PARTIAL or FAILED
+            C-->>UI: offer fallback
+            UI->>U: Open pre-filled SMS composer / Call first contact
+        end
+        C->>DB: insert sos_event + sos_dispatches (latency_ms, location_source)
+        C-->>UI: final status
+        UI-->>U: "Message sent to 2 of 2 family members" (spoken + text)
+        OS-->>F: SOS SMS (location link, time)
+        end
+    end

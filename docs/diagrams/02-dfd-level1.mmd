@@ -1,0 +1,81 @@
+%% DFD Level 1 — SAHAYAK decomposed into 8 processes
+%% Notation: rectangle = external entity, circle = process, cylinder = data store
+%% (cylinder is a Mermaid substitute for the open-ended DFD data-store symbol).
+flowchart LR
+    E1[E1 Elderly User]
+    E2[E2 Emergency Contact]
+    E3[E3 External LLM API]
+    E4[E4 Location Provider]
+    E5[E5 Device Speech Engine]
+    E6[E6 Evaluator]
+
+    P1((1.0<br/>Handle Voice<br/>Interaction &<br/>Route Intent))
+    P2((2.0<br/>Provide Tutorial<br/>Guidance))
+    P3((3.0<br/>Answer General<br/>Query))
+    P4((4.0<br/>Check Message<br/>for Scam))
+    P5((5.0<br/>Manage<br/>Reminders))
+    P6((6.0<br/>Trigger<br/>Emergency SOS))
+    P7((7.0<br/>Manage Contacts<br/>& Settings))
+    P8((8.0<br/>Evaluate<br/>System))
+
+    D1[(D1 Reminders)]
+    D2[(D2 Emergency Contacts)]
+    D3[(D3 SOS Event Log)]
+    D4[(D4 Local Content<br/>tutorials & safety advice)]
+    D5[(D5 App Settings)]
+    D6[(D6 Scam Rule Set<br/>backend)]
+
+    %% 1.0 voice & routing
+    E1 -- voice query / typed query --> P1
+    P1 -- audio for recognition / text to speak --> E5
+    E5 -- recognised text / synthesised speech --> P1
+    D5 -- language & accessibility prefs --> P1
+    P1 -- spoken & large-text response --> E1
+    P1 -- tutorial request --> P2
+    P1 -- general query --> P3
+    P1 -- reminder intent --> P5
+    P1 -- voice SOS command --> P6
+
+    %% 2.0 tutorials
+    D4 -- tutorial content --> P2
+    P2 -- tutorial step --> P1
+
+    %% 3.0 general query
+    D5 -- language --> P3
+    P3 -- masked prompt --> E3
+    E3 -- LLM response --> P3
+    P3 -- assistant reply --> P1
+
+    %% 4.0 scam check
+    E1 -- message to check --> P4
+    D6 -- scam rules --> P4
+    D4 -- safety advice --> P4
+    P4 -- masked prompt --> E3
+    E3 -- LLM response --> P4
+    P4 -- scam verdict --> P1
+
+    %% 5.0 reminders
+    E1 -- reminder details --> P5
+    P5 -- reminder record --> D1
+    D1 -- reminder record --> P5
+    P5 -- reminder alert --> E1
+
+    %% 6.0 SOS
+    E1 -- SOS trigger --> P6
+    D2 -- emergency contacts --> P6
+    E4 -- location fix --> P6
+    P6 -- SOS SMS --> E2
+    P6 -- SOS event --> D3
+    P6 -- SOS status --> E1
+
+    %% 7.0 contacts & settings
+    E1 -- contact details, settings & consent --> P7
+    P7 -- contact record --> D2
+    P7 -- settings record --> D5
+
+    %% 8.0 evaluation
+    E6 -- labelled scam dataset --> P8
+    P8 -- test message --> P4
+    P4 -- test verdict --> P8
+    D3 -- SOS event --> P8
+    P8 -- evaluation report --> E6

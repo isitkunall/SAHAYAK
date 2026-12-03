@@ -1,0 +1,31 @@
+%% DFD Level 0 — Context Diagram (SAHAYAK)
+%% Notation: rectangle = external entity, circle = process.
+flowchart LR
+    E1[E1 Elderly User]
+    E2[E2 Emergency Contact]
+    E3[E3 External LLM API]
+    E4[E4 Location Provider<br/>GNSS / Fused]
+    E5[E5 Device Speech Engine<br/>STT / TTS]
+    E6[E6 Evaluator]
+    P0((0<br/>SAHAYAK<br/>System))
+
+    E1 -- voice query / typed query --> P0
+    E1 -- message to check --> P0
+    E1 -- reminder details --> P0
+    E1 -- contact details, settings & consent --> P0
+    E1 -- SOS trigger --> P0
+    P0 -- spoken & large-text response --> E1
+    P0 -- reminder alert --> E1
+    P0 -- SOS status --> E1
+
+    P0 -- audio for recognition / text to speak --> E5
+    E5 -- recognised text / synthesised speech --> P0
+
+    P0 -- masked prompt --> E3
+    E3 -- LLM response --> P0
+
+    E4 -- location fix --> P0
+    P0 -- SOS SMS --> E2
+
+    E6 -- labelled scam dataset --> P0
+    P0 -- evaluation report --> E6

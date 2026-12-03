@@ -1,0 +1,23 @@
+name: Bug
+description: Something does not work as specified
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual (cite FR/NFR ID if possible)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / Android version / app version
+  - type: markdown
+    attributes:
+      value: "**Do not paste real OTPs, phone numbers or participant data.**"

@@ -1,0 +1,39 @@
+name: mobile-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", "datasets/pii_masking_cases.json", ".github/workflows/mobile-ci.yml"]
+  pull_request:
+    paths: ["mobile/**", "datasets/pii_masking_cases.json", ".github/workflows/mobile-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until Flutter project exists
+        id: guard
+        working-directory: .
+        run: |
+          if [ -f mobile/pubspec.yaml ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "mobile/pubspec.yaml not created yet - skipping"; fi
+      - uses: subosito/flutter-action@v2
+        if: steps.guard.outputs.run == 'true'
+        with:
+          channel: stable
+          cache: true
+      - name: Dependencies
+        if: steps.guard.outputs.run == 'true'
+        run: flutter pub get
+      - name: Analyze
+        if: steps.guard.outputs.run == 'true'
+        run: flutter analyze
+      - name: Test
+        if: steps.guard.outputs.run == 'true'
+        run: flutter test

@@ -1,0 +1,36 @@
+%% Deployment Architecture — development, pilot/demo, and where each artefact runs
+flowchart LR
+    subgraph USERDEV["«device» Elderly user's Android phone"]
+      APK["sahayak-release.apk<br/>(side-loaded, signed)"]
+      DB[(sahayak.db - SQLite)]
+      APK --- DB
+    end
+
+    subgraph DEVPC["«device» Team laptop (development)"]
+      FL[Flutter SDK + Android Studio]
+      UV["uvicorn --reload :8000<br/>(LAN, HTTP allowed only in debug build)"]
+    end
+
+    subgraph CLOUD["«execution env» Small cloud VM / PaaS (pilot & demo) — assumption"]
+      RP["Reverse proxy / platform TLS<br/>HTTPS :443"]
+      CT["Docker container<br/>FastAPI + Uvicorn (2 workers)"]
+      ENV[["Secrets: LLM_API_KEY,<br/>APP_SHARED_TOKEN (env vars)"]]
+      RP --> CT
+      ENV -.-> CT
+    end
+
+    subgraph GH["«service» GitHub"]
+      REPO[Repository + Actions CI]
+      REL[Releases: APK artefact]
+    end
+
+    LLM["«service» External LLM API"]
+    CELL["«network» Cellular SMS"]
+    FAM["«device» Family member's phone"]
+
+    APK == "HTTPS /api/v1" ==> RP
+    CT == HTTPS ==> LLM
+    APK -- "SMS (offline)" --> CELL --> FAM
+    FL -. "debug build" .-> APK
+    APK -. "debug only: http://LAN-IP:8000" .-> UV
+    REPO --> REL -. "download & install" .-> APK

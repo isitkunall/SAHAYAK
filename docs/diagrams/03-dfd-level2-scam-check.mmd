@@ -1,0 +1,40 @@
+%% DFD Level 2 — Decomposition of Process 4.0 "Check Message for Scam"
+%% Balancing with Level 1 process 4.0:
+%%   inputs : message to check (E1), test message (P8), scam rules (D6),
+%%            safety advice (D4), LLM response (E3)
+%%   outputs: masked prompt (E3), scam verdict (P1), test verdict (P8)
+flowchart LR
+    E1[E1 Elderly User]
+    E3[E3 External LLM API]
+    P1((1.0 Handle Voice<br/>Interaction))
+    P8((8.0 Evaluate<br/>System))
+    D4[(D4 Local Content)]
+    D6[(D6 Scam Rule Set)]
+
+    subgraph DEVICE[On device — Flutter]
+      P41((4.1<br/>Capture<br/>Message))
+      P42((4.2<br/>Mask PII<br/>on Device))
+      P47((4.7<br/>Attach Safety<br/>Advice))
+    end
+    subgraph SERVER[Backend — FastAPI]
+      P43((4.3<br/>Validate &<br/>Re-mask))
+      P44((4.4<br/>Extract Rule<br/>Signals))
+      P45((4.5<br/>Classify &<br/>Explain via LLM))
+      P46((4.6<br/>Combine &<br/>Validate Verdict))
+    end
+
+    E1 -- message to check --> P41
+    P8 -- test message --> P43
+    P41 -- raw message --> P42
+    P42 -- masked message --> P43
+    P43 -- validated masked text --> P44
+    P43 -- validated masked text --> P45
+    D6 -- scam rules --> P44
+    P44 -- rule signals --> P46
+    P45 -- masked prompt --> E3
+    E3 -- LLM response --> P45
+    P45 -- LLM verdict --> P46
+    P46 -- final verdict --> P47
+    P46 -- test verdict --> P8
+    D4 -- safety advice --> P47
+    P47 -- scam verdict --> P1

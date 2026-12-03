@@ -1,0 +1,38 @@
+%% Component Diagram — modules M1-M7 and their provided/required interfaces
+flowchart LR
+    subgraph APPC["Flutter app components"]
+      M1["«component» M1 Voice & Accessibility<br/>SpeechService, TtsService,<br/>IntentRouter, AssistantController"]
+      M2["«component» M2 Tutorials<br/>TutorialRepository, TutorialController"]
+      M3A["«component» M3a Scam Check UI + PiiMasker(Dart)"]
+      M4["«component» M4 Reminders<br/>ReminderRepository, NotificationService"]
+      M5["«component» M5 SOS<br/>SosController, LocationService,<br/>SmsChannel, ContactRepository, SosLogRepository"]
+      M7["«component» M7 Advisor (optional)<br/>local phone catalogue"]
+      CORE["«component» Core<br/>AppDatabase, ApiClient, Settings, l10n"]
+    end
+    subgraph BEC["FastAPI components"]
+      API["«component» API Routers<br/>/health /assist /scam-check"]
+      M3B["«component» M3b ScamService<br/>ScamRules, PiiMasker(Py)"]
+      AS["«component» AssistService"]
+      LLMA["«component» LLM Adapter<br/>PromptBuilder, LlmClient, ResponseValidator"]
+    end
+    M6["«component» M6 Evaluation<br/>backend/eval scripts,<br/>SOS log export"]
+    EXTL["«external» LLM API"]
+
+    M1 -- "ITutorialLauncher" --> M2
+    M1 -- "IScamCheck" --> M3A
+    M1 -- "IReminderIntent" --> M4
+    M1 -- "ISosTrigger" --> M5
+    M1 -- "IAssistApi" --> CORE
+    M3A -- "IScamApi" --> CORE
+    M2 --> CORE
+    M4 --> CORE
+    M5 --> CORE
+    M7 --> CORE
+    CORE == "REST/JSON over HTTPS" ==> API
+    API --> AS
+    API --> M3B
+    AS --> LLMA
+    M3B --> LLMA
+    LLMA ==> EXTL
+    M6 -- "REST: /scam-check" --> API
+    M6 -- "reads exported sos_events" --> M5

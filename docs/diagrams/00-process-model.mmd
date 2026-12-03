@@ -1,0 +1,32 @@
+%% Process model — Incremental with UI prototyping
+flowchart LR
+    R[Requirements baseline<br/>SRS v1.0] --> D[Architecture &<br/>high-level design]
+    D --> I0
+    subgraph I0[Increment 0 — Foundation & spikes]
+      direction TB
+      a0[Repo, CI, skeleton apps] --> b0[Spikes: SMS channel, exact alarm, STT Hindi, LLM JSON output]
+    end
+    I0 --> I1
+    subgraph I1[Increment 1 — Voice + Tutorials]
+      direction TB
+      p1[UI prototype & feedback] --> c1[Design] --> d1[Implement] --> t1[Test] --> r1[Review/demo]
+    end
+    I1 --> I2
+    subgraph I2[Increment 2 — Backend, Masking, Assist, Scam check]
+      direction TB
+      c2[Design] --> d2[Implement] --> t2[Test] --> r2[Review/demo]
+    end
+    I2 --> I3
+    subgraph I3[Increment 3 — Reminders, Contacts, SOS]
+      direction TB
+      c3[Design] --> d3[Implement] --> t3[Test incl. SOS trials] --> r3[Review/demo]
+    end
+    I3 --> I4
+    subgraph I4[Increment 4 — Evaluation & hardening]
+      direction TB
+      e4[Scam dataset eval] --> f4[Pilot study] --> g4[Fixes, optional advisor] --> h4[Final release]
+    end
+    I4 --> REL[Final report & presentation]
+    r1 -. feedback .-> c2
+    r2 -. feedback .-> c3
+    r3 -. feedback .-> e4

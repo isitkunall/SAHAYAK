@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/<org>/sahayak/docs/content/tutorial.schema.json",
+  "title": "SAHAYAK tutorial (one language)",
+  "description": "File name: mobile/assets/tutorials/<id>.<language>.json. Content is written and device-verified by the team; never generated at runtime.",
+  "type": "object",
+  "required": ["id", "language", "title", "intro", "steps", "outro", "verified_on", "content_version"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]{3,40}$"},
+    "language": {"enum": ["en", "hi"]},
+    "title": {"type": "string", "minLength": 3, "maxLength": 60},
+    "intro": {"type": "string", "maxLength": 200, "description": "One or two short spoken sentences."},
+    "keywords": {"type": "array", "items": {"type": "string"}, "description": "Phrases the local intent router matches."},
+    "steps": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": ["n", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "n": {"type": "integer", "minimum": 1},
+          "text": {"type": "string", "minLength": 3, "maxLength": 200, "description": "One action, at most ~30 words."},
+          "image": {"type": "string", "pattern": "^assets/tutorials/img/[a-z0-9_]+\\.(png|webp)$"},
+          "caution": {"type": "string", "maxLength": 160, "description": "Optional safety note, e.g. never share UPI PIN."}
+        }
+      }
+    },
+    "outro": {"type": "string", "maxLength": 200},
+    "verified_on": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["device", "android", "date"],
+        "properties": {
+          "device": {"type": "string"},
+          "android": {"type": "string"},
+          "app_version": {"type": "string"},
+          "date": {"type": "string", "format": "date"},
+          "verified_by": {"type": "string"}
+        }
+      }
+    },
+    "content_version": {"type": "integer", "minimum": 1}
+  }
+}

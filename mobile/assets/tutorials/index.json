@@ -1,0 +1,15 @@
+{
+  "description": "Allow-list of the 10 SAHAYAK tutorials. Also copied to backend config as the tutorial-ID allow-list for /assist. Status values: planned | draft | verified.",
+  "tutorials": [
+    {"id": "video_call_whatsapp", "source": "synopsis", "status": "planned"},
+    {"id": "upi_send_money", "source": "synopsis", "status": "planned"},
+    {"id": "mobile_hotspot", "source": "synopsis", "status": "planned"},
+    {"id": "mobile_recharge", "source": "synopsis", "status": "planned"},
+    {"id": "send_photo_whatsapp", "source": "proposed", "status": "planned"},
+    {"id": "increase_text_size", "source": "proposed", "status": "planned"},
+    {"id": "save_contact", "source": "proposed", "status": "planned"},
+    {"id": "connect_wifi", "source": "proposed", "status": "planned"},
+    {"id": "check_upi_balance", "source": "proposed", "status": "planned"},
+    {"id": "voice_message_whatsapp", "source": "proposed", "status": "planned"}
+  ]
+}

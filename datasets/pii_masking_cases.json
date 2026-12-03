@@ -1,0 +1,21 @@
+{
+  "description": "Shared PII-masking test vectors. Consumed by mobile/test/pii_masker_test.dart and backend/tests/test_pii_masker.py; both implementations must produce identical output. All numbers, names and links are synthetic.",
+  "version": 1,
+  "cases": [
+    {"id": "otp_en_basic", "input": "Your OTP is 482913. Do not share it.", "expected": "Your OTP is [OTP]. Do not share it.", "counts": {"OTP": 1}},
+    {"id": "otp_hi_basic", "input": "आपका ओटीपी 7391 है", "expected": "आपका ओटीपी [OTP] है", "counts": {"OTP": 1}},
+    {"id": "otp_verification_code", "input": "Use verification code 55129 to login", "expected": "Use verification code [OTP] to login", "counts": {"OTP": 1}},
+    {"id": "amount_not_otp", "input": "Pay Rs 4999 by today", "expected": "Pay Rs 4999 by today", "counts": {}},
+    {"id": "mobile_spaced_with_cc", "input": "Call me on +91 98765 43210 now", "expected": "Call me on [PHONE] now", "counts": {"PHONE": 1}},
+    {"id": "mobile_plain", "input": "Contact 9876543210", "expected": "Contact [PHONE]", "counts": {"PHONE": 1}},
+    {"id": "landline_std", "input": "Call 080-23456789 for help", "expected": "Call [PHONE] for help", "counts": {"PHONE": 1}},
+    {"id": "helpline_kept", "input": "Call 1930 to report fraud", "expected": "Call 1930 to report fraud", "counts": {}},
+    {"id": "tollfree_kept", "input": "Customer care 1800 123 4567", "expected": "Customer care 1800 123 4567", "counts": {}},
+    {"id": "aadhaar_grouped", "input": "Aadhaar 2345 6789 0123 linked", "expected": "Aadhaar [AADHAAR] linked", "counts": {"AADHAAR": 1}},
+    {"id": "card_luhn", "input": "Card 4111 1111 1111 1111 blocked", "expected": "Card [CARD] blocked", "counts": {"CARD": 1}},
+    {"id": "email", "input": "Write to help.desk@example.com today", "expected": "Write to [EMAIL] today", "counts": {"EMAIL": 1}},
+    {"id": "upi_id", "input": "Send Rs 10 to refund.desk@ybl for refund", "expected": "Send Rs 10 to [UPI_ID] for refund", "counts": {"UPI_ID": 1}},
+    {"id": "url_query_removed", "input": "Update KYC at https://sbi-kyc.example.in/update?id=98765&token=abc", "expected": "Update KYC at https://sbi-kyc.example.in/update?[PARAMS]", "counts": {"URL_PARAMS": 1}},
+    {"id": "mixed", "input": "OTP 112233 sent to 9123456789", "expected": "OTP [OTP] sent to [PHONE]", "counts": {"OTP": 1, "PHONE": 1}}
+  ]
+}

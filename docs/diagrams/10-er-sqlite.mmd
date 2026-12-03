@@ -1,0 +1,55 @@
+%% ER Diagram — on-device SQLite database (sahayak.db, schema v1)
+%% There is NO server database. Tutorials/safety advice are bundled JSON assets, not tables.
+erDiagram
+    REMINDERS {
+        INTEGER id PK
+        TEXT title "NOT NULL, 1-60 chars"
+        TEXT reminder_type "CHECK medicine|bill"
+        TEXT notes "NULL, <=120 chars"
+        TEXT time_of_day "HH:MM 24h"
+        TEXT start_date "YYYY-MM-DD"
+        TEXT repeat_rule "CHECK once|daily|weekly|monthly"
+        INTEGER weekday "NULL, 1-7 (weekly only)"
+        INTEGER day_of_month "NULL, 1-28 (monthly only)"
+        INTEGER is_enabled "0|1, default 1"
+        INTEGER created_at "epoch ms"
+        INTEGER updated_at "epoch ms"
+    }
+    EMERGENCY_CONTACTS {
+        INTEGER id PK
+        TEXT name "NOT NULL, 1-40 chars"
+        TEXT phone_e164 "UNIQUE, e.g. +9198XXXXXXXX"
+        INTEGER priority "UNIQUE, 1-5"
+        INTEGER created_at "epoch ms"
+    }
+    SOS_EVENTS {
+        INTEGER id PK
+        TEXT trigger_type "CHECK button|voice"
+        INTEGER triggered_at "epoch ms"
+        INTEGER confirmed_at "NULL if cancelled"
+        INTEGER completed_at "NULL until dispatch ends"
+        INTEGER latency_ms "completed_at - confirmed_at"
+        REAL latitude "NULL"
+        REAL longitude "NULL"
+        REAL accuracy_m "NULL"
+        TEXT location_source "CHECK fresh|last_known|none"
+        TEXT status "CHECK sent|partial|failed|cancelled"
+        INTEGER is_test "0|1 trial mode"
+    }
+    SOS_DISPATCHES {
+        INTEGER id PK
+        INTEGER sos_event_id FK "ON DELETE CASCADE"
+        INTEGER contact_id FK "NULL, ON DELETE SET NULL"
+        TEXT contact_label "snapshot of name"
+        TEXT status "CHECK sent|failed|fallback_composer"
+        TEXT error_code "NULL"
+        INTEGER sent_at "NULL, epoch ms"
+    }
+    APP_SETTINGS {
+        TEXT key PK "whitelisted keys, e.g. language, consent_ai"
+        TEXT value "NOT NULL"
+        INTEGER updated_at "epoch ms"
+    }
+
+    SOS_EVENTS ||--o{ SOS_DISPATCHES : "has"
+    EMERGENCY_CONTACTS |o--o{ SOS_DISPATCHES : "receives"

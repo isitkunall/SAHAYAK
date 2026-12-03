@@ -1,0 +1,67 @@
+%% Software Architecture Diagram — layers, technologies, hosting
+flowchart TB
+    subgraph PHONE["Android phone (API 26-35) — Flutter app (side-loaded APK)"]
+      direction TB
+      subgraph PRES["Presentation layer — Flutter widgets, go_router, Material 3 large-text theme"]
+        HOME[Home: Mic / Tutorials / Scam check / Reminders / SOS]
+        CHAT[Conversation screen]
+        TUT[Tutorial player]
+        SCAM[Scam check screen + share-intent entry]
+        REM[Reminder screens]
+        SOSUI[SOS screen + contacts]
+        SET[Settings & onboarding]
+      end
+      subgraph APP["Application layer — feature controllers (Riverpod)"]
+        ROUTER[IntentRouter - local keywords EN/HI]
+        ASSIST[AssistantController]
+        TUTC[TutorialController]
+        SCAMC[ScamCheckController]
+        REMC[ReminderController]
+        SOSC[SosController - state machine]
+      end
+      subgraph DEV["Device services layer"]
+        STT[SpeechService - speech_to_text]
+        TTS[TtsService - flutter_tts]
+        MASK[PiiMasker - Dart regex rules]
+        APIC[ApiClient - Dio, HTTPS, 20 s timeout]
+        NOTIF[NotificationService - flutter_local_notifications + timezone]
+        LOC[LocationService - geolocator]
+        SMSC[SmsChannel - Kotlin MethodChannel to SmsManager]
+      end
+      subgraph DATA["Local data"]
+        SQL[(SQLite via sqflite<br/>reminders, contacts, sos_events,<br/>sos_dispatches, app_settings)]
+        ASSETS[(Bundled assets<br/>tutorials EN/HI JSON, safety advice,<br/>alert audio clips, ARB strings)]
+      end
+    end
+
+    subgraph BACKEND["Backend host — Docker container, Python 3.12, FastAPI + Uvicorn (stateless)"]
+      direction TB
+      MW[Middleware: CORS off, request-ID, size limit, rate limit, error handler]
+      RT[Routers: /health, /assist, /scam-check]
+      SV[Services: AssistService, ScamService]
+      PMS[PiiMasker - Python, same rules]
+      RULES[(ScamRules - versioned JSON)]
+      PB[PromptBuilder + ResponseValidator]
+      LLMC[LlmClient - provider adapter, httpx, 12 s timeout]
+    end
+
+    subgraph EXT["External services"]
+      LLM[External LLM API]
+      GSP[Device speech services - Google / OEM]
+      GNSS[GNSS / Fused location]
+      CELL[Cellular network - SMS]
+    end
+
+    PRES --> APP
+    APP --> DEV
+    APP --> DATA
+    STT -.-> GSP
+    TTS -.-> GSP
+    LOC -.-> GNSS
+    SMSC -.-> CELL
+    APIC == "HTTPS JSON (masked text only)" ==> MW
+    MW --> RT --> SV
+    SV --> PMS
+    SV --> RULES
+    SV --> PB --> LLMC
+    LLMC == "HTTPS (API key server-side)" ==> LLM

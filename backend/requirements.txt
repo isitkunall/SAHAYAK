@@ -1,0 +1,8 @@
+# Runtime dependencies (lower bounds). Pin exact versions with `pip freeze > requirements.lock`
+# once Increment 2 starts, and commit the lock file.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+httpx>=0.27
+slowapi>=0.1.9

@@ -1,0 +1,36 @@
+# Secrets
+.env
+*.env
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Flutter / Dart / Android
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/release/
+*.iml
+.idea/
+
+# Evaluation outputs and pilot raw data (commit only aggregated summaries)
+eval_results/
+pilot_data/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

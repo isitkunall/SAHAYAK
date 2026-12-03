@@ -1,0 +1,35 @@
+%% Gantt chart (PROPOSED dates)
+gantt
+    title SAHAYAK schedule (PROPOSED — dates are assumptions)
+    dateFormat  YYYY-MM-DD
+    axisFormat  %d-%b
+    section Baseline
+    SRS, design, diagrams (T1)            :t1, 2026-12-07, 7d
+    M0 Design baseline                     :milestone, m0, after t1, 0d
+    section Increment 0
+    Repo, CI, skeletons (T2)              :t2, after t1, 4d
+    Spikes SMS/alarm/STT/LLM (T3-T5)      :t3, after t2, 7d
+    M1 Increment 0 done                    :milestone, m1, after t3, 0d
+    section Increment 1
+    Theme, settings, onboarding (T6)      :t6, after t3, 6d
+    Speech service & chat UI (T7-T8)      :t7, after t6, 8d
+    Tutorial content & player (T9-T10)    :t9, after t3, 16d
+    M2 v0.1                                :milestone, m2, after t9, 0d
+    section Increment 2
+    FastAPI core (T11)                     :t11, after t3, 5d
+    PII masker + vectors (T12)             :t12, after t3, 7d
+    LLM client & validator (T13)           :t13, after t11, 8d
+    /assist + /scam-check (T14-T15)        :t14, after t13, 10d
+    M3 v0.2                                :milestone, m3, after t14, 0d
+    section Increment 3
+    SQLite & reminders (T16-T17)           :t16, after t3, 14d
+    Contacts & SOS (T18)                   :t18, after t16, 10d
+    M4 v0.3                                :milestone, m4, after t18, 0d
+    section Increment 4
+    Scam dataset & evaluation (T19)        :t19, after t14, 10d
+    SOS 10-trial test (T20)                :t20, after t18, 2d
+    Pilot study (T21)                      :t21, after t20, 12d
+    Optional advisor (T22)                 :t22, after t20, 5d
+    section Documentation
+    Report, README, slides (T23)          :t23, after t21, 7d
+    M5 v1.0 & final presentation           :milestone, m5, after t23, 0d

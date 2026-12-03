@@ -1,0 +1,30 @@
+%% DFD Level 2 — Decomposition of Process 6.0 "Trigger Emergency SOS"
+%% Balancing with Level 1 process 6.0:
+%%   inputs : SOS trigger (E1), voice SOS command (P1), emergency contacts (D2), location fix (E4)
+%%   outputs: SOS SMS (E2), SOS event (D3), SOS status (E1)
+flowchart LR
+    E1[E1 Elderly User]
+    E2[E2 Emergency Contact]
+    E4[E4 Location Provider]
+    P1((1.0 Handle Voice<br/>Interaction))
+    D2[(D2 Emergency Contacts)]
+    D3[(D3 SOS Event Log)]
+
+    P61((6.1<br/>Confirm<br/>Trigger))
+    P62((6.2<br/>Acquire<br/>Location))
+    P63((6.3<br/>Compose SOS<br/>Message))
+    P64((6.4<br/>Dispatch<br/>SMS))
+    P65((6.5<br/>Record Event &<br/>Report Status))
+
+    E1 -- SOS trigger --> P61
+    P1 -- voice SOS command --> P61
+    P61 -- confirmed trigger --> P62
+    P61 -- confirmed trigger --> P65
+    E4 -- location fix --> P62
+    P62 -- location record --> P63
+    D2 -- emergency contacts --> P63
+    P63 -- SMS payload --> P64
+    P64 -- SOS SMS --> E2
+    P64 -- dispatch results --> P65
+    P65 -- SOS event --> D3
+    P65 -- SOS status --> E1

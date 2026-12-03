@@ -1,0 +1,29 @@
+name: docs-check
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mobile/assets/tutorials/**", "scripts/**", ".github/workflows/docs-check.yml"]
+  pull_request:
+    paths: ["docs/**", "mobile/assets/tutorials/**", "scripts/**", ".github/workflows/docs-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Diagram index is up to date
+        run: |
+          python scripts/build_diagram_index.py
+          git diff --exit-code docs/diagrams/README.md || (echo "Run: python scripts/build_diagram_index.py and commit the result" && exit 1)
+      - name: Validate tutorial content against schema
+        run: |
+          pip install check-jsonschema
+          files=$(ls mobile/assets/tutorials/*.en.json mobile/assets/tutorials/*.hi.json 2>/dev/null || true)
+          if [ -n "$files" ]; then check-jsonschema --schemafile docs/content/tutorial.schema.json $files; else echo "No tutorial files yet"; fi

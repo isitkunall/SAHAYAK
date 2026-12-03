@@ -1,0 +1,19 @@
+%% State diagram — SosController (state transition explained in the live demo)
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> NoContacts: trigger [contacts = 0]
+    NoContacts --> Idle: add contact / dismiss
+    Idle --> Countdown: trigger [contacts >= 1]
+    Countdown --> Cancelled: cancel (<= 5 s)
+    Cancelled --> Idle: event logged
+    Countdown --> Locating: countdown ends / hold completed
+    Locating --> Sending: fresh fix OR last-known OR 5 s timeout
+    Sending --> Sent: all sent callbacks OK
+    Sending --> Partial: some sends failed
+    Sending --> Failed: all sends failed / SMS permission denied
+    Partial --> Fallback: user taps "Open SMS app" / "Call"
+    Failed --> Fallback: user taps "Open SMS app" / "Call"
+    Sent --> Idle: event logged
+    Partial --> Idle: event logged
+    Failed --> Idle: event logged
+    Fallback --> Idle: composer / dialer opened

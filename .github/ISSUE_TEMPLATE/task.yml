@@ -1,0 +1,30 @@
+name: Task
+description: A WBS work item for the project board
+labels: ["task"]
+body:
+  - type: input
+    id: wbs
+    attributes:
+      label: WBS ID
+      placeholder: "e.g. 1.7.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: increment
+    attributes:
+      label: Increment
+      options: ["inc-0", "inc-1", "inc-2", "inc-3", "inc-4", "docs/CCA"]
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and acceptance criteria
+      placeholder: "Linked FR/NFR IDs, what done looks like"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: ["P1 core", "P2 supporting", "P3 optional"]

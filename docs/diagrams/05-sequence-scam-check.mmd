@@ -1,0 +1,55 @@
+%% UML Sequence Diagram — Scam check (primary CCA transaction scenario)
+%% Normal flow + alternative/error flows: LLM timeout (degraded), no internet, invalid input.
+sequenceDiagram
+    autonumber
+    actor U as Elderly User
+    participant UI as ScamCheckScreen<br/>(Flutter)
+    participant M as PiiMasker<br/>(Dart)
+    participant API as ApiClient<br/>(Dio)
+    participant R as POST /api/v1/scam-check<br/>(FastAPI router)
+    participant S as ScamService
+    participant PM as PiiMasker<br/>(Python)
+    participant RU as ScamRules
+    participant L as LlmClient
+    participant X as External LLM API
+    participant T as TtsService
+
+    U->>UI: Paste or share message / link
+    UI->>UI: state = INPUT_RECEIVED, validate 1..2000 chars
+    alt input empty or > 2000 chars
+        UI-->>U: "Please share a shorter message" (spoken + text)
+    else input valid
+        UI->>M: mask(text)
+        M-->>UI: maskedText + maskCounts
+        UI->>API: checkScam(maskedText, lang, source)
+        API->>R: HTTPS POST {text, language, source}
+        R->>R: Pydantic validation
+        R->>S: analyse(request)
+        S->>PM: mask(text)  (defence in depth)
+        PM-->>S: maskedText
+        S->>RU: extractSignals(maskedText)
+        RU-->>S: signals[], ruleScore
+        S->>L: classify(maskedText, signals, lang) [timeout 12 s]
+        alt LLM responds with valid JSON
+            L->>X: masked prompt (structured output)
+            X-->>L: {label, reason}
+            L-->>S: LlmVerdict
+            S->>S: validate (1 sentence, no "safe" guarantee) & combine with rules
+            S-->>R: ScamCheckResponse(degraded=false)
+        else LLM timeout / 5xx / invalid JSON
+            L-->>S: LlmUnavailable
+            S->>S: rule-only verdict, generic reason
+            S-->>R: ScamCheckResponse(degraded=true)
+        end
+        R-->>API: 200 {verdict, reason, signals, degraded, request_id}
+        API-->>UI: ScamResult
+        UI->>UI: state = RESULT_SHOWN, append local safety advice (1930)
+        UI->>T: speak(verdict + reason + advice)
+        T-->>U: Spoken verdict
+        UI-->>U: Large-text verdict card (red / amber / grey)
+    end
+
+    opt No internet or backend unreachable
+        API-->>UI: NetworkException
+        UI-->>U: "I cannot check right now. Do not share any OTP or PIN. Call 1930 if unsure."
+    end
